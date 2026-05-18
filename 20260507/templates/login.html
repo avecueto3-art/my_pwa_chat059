@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="padding: 20px;">
+    <h2>登入 (Login)</h2>
+    
+    <!-- Email and Password Inputs -->
+    <input type="email" id="email" placeholder="信箱" style="margin-bottom: 10px; display: block;">
+    <input type="password" id="password" placeholder="密碼" style="margin-bottom: 10px; display: block;">
+    
+    <!-- Use type="button" to prevent the page from refreshing before the script runs -->
+    <button type="button" onclick="login()">登入</button>
+    
+    <p style="margin-top: 15px;">
+        <a href="/register">還沒有帳號？按此註冊</a>
+    </p>
+</div>
+
+<!-- The script must stay inside the 'content' block to be rendered by Flask -->
+<script>
+function login() {
+    // 1. Get user input
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    console.log("Login attempt for:", email);
+
+    // 2. Firebase Authentication Sign-In
+    // This uses the credentials you set up in your base.html config
+    firebase.auth().signInWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+            // Success!
+            alert("登入成功！ (Login Successful)");
+            // Redirect to your main chat board or home page
+            // Change this line in your login.html script:
+            window.location.href = "/board";
+        })
+        .catch((error) => {
+            // Error (e.g., wrong password or user not found)
+            console.error("Login failed:", error.code, error.message);
+            alert("登入失敗: " + error.message);
+        });
+}
+</script>
+{% endblock %}

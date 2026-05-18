@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; gap: 20px; padding: 20px; font-family: sans-serif;">
+    
+    <div style="flex: 1; background: #fdfaf5; padding: 20px; border-radius: 15px; border: 1px solid #ddd;">
+        <h2 style="font-size: 1.5rem;">Screen2：留言板</h2>
+        <p style="color: #666; font-size: 0.9rem;">登入後可發言、可對每篇文章按讚，並每 5 秒自動同步一次最新留言。</p>
+        <div style="margin-bottom: 10px;">
+            <label style="font-weight: bold; color: #333;">選擇今日心情：</label>
+            <select id="moodSelect" style="padding: 8px; border-radius: 10px; border: 1px solid #ddd; background: white;">
+                <option value="😊 開心">😊 開心</option>
+                <option value="😐 普通">😐 普通</option>
+                <option value="😴 累了">😴 累了</option>
+                <option value="🔥 熱血">🔥 熱血</option>
+            </select>
+        </div>
+        <label><strong>請輸入留言內容</strong></label>
+        <textarea id="messageInput" rows="5" placeholder="輸入你想分享的內容..." 
+            style="width: 100%; margin-top: 10px; border-radius: 10px; border: 1px solid #ccc; padding: 10px;"></textarea>
+        
+        <div style="margin-top: 15px;">
+            <button onclick="postMessage()" style="background: #2d5a4c; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">送出留言</button>
+            <button onclick="window.location.href='/settings'" style="background: #eee; border: none; padding: 10px 20px; border-radius: 20px; margin-left: 10px; cursor: pointer;">個人設定</button>
+        </div>
+    </div>
+
+    <div style="flex: 1;">
+        <h3>即時留言列表</h3>
+        <p style="font-size: 0.8rem; color: #888;">資料來源：https://chatapp059-d5f9a-default-rtdb.firebaseio.com/</p>
+        
+        <div id="messageList">
+            <p>正在載入留言...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// 1. Reference your specific Database path
+const db = firebase.database();
+const messagesRef = db.ref('my_pwa_chat');
+
+// 2. Function to Send a Message
+function postMessage() {
+    const text = document.getElementById('messageInput').value;
+    const mood = document.getElementById('moodSelect').value; 
+    const user = firebase.auth().currentUser;
+
+    if (!text) {
+        alert("請輸入內容！");
+        return;
+    }
+
+    messagesRef.push({
+        author: user ? user.email.split('@')[0] : "Anonymous",
+        content: text,
+        mood: mood,
+        likes: 0,
+        timestamp: Date.now()
+    }).then(() => {
+        document.getElementById('messageInput').value = "";
+    });
+}
+
+// Function to update likes in the database
+function likeMessage(messageId, currentLikes) {
+    messagesRef.child(messageId).update({
+        likes: (currentLikes || 0) + 1
+    });
+}
+
+// 3. Function to Listen for new messages (Real-time)
+messagesRef.on('value', (snapshot) => {
+    const messageList = document.getElementById('messageList');
+    
+    // Clear the loading text / old messages
+    messageList.innerHTML = ""; 
+
+    snapshot.forEach((childSnapshot) => {
+        const msg = childSnapshot.val();
+
+        // Optimized dynamic design layout with the dark reaction row
+        const html = `
+            <div style="display: flex; align-items: start; gap: 12px; margin-bottom: 20px; background: white; border: 1px solid #eee; padding: 15px; border-radius: 20px;">
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=${msg.author}" style="width: 45px; height: 45px; border-radius: 12px; background: #f0f0f0;">
+                
+                <div style="flex: 1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: bold; color: #2a9d8f;">${msg.author}</span>
+                        <span style="font-size: 0.8rem; color: #999;">${msg.mood || '✨'}</span>
+                    </div>
+                    <h4 style="margin: 8px 0; font-weight: 500;">${msg.content}</h4>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+                        <div style="display: flex; gap: 8px; background: #1a1a1a; padding: 5px 12px; border-radius: 20px; width: fit-content; align-items: center;">
+                            <span onclick="likeMessage('${childSnapshot.key}', ${msg.likes || 0})" style="cursor: pointer; filter: saturate(0.8);">👍</span>
+                            <span onclick="likeMessage('${childSnapshot.key}', ${msg.likes || 0})" style="cursor: pointer;">❤️</span>
+                            <span onclick="likeMessage('${childSnapshot.key}', ${msg.likes || 0})" style="cursor: pointer;">😂</span>
+                            <span onclick="likeMessage('${childSnapshot.key}', ${msg.likes || 0})" style="cursor: pointer;">😮</span>
+                            <span onclick="likeMessage('${childSnapshot.key}', ${msg.likes || 0})" style="cursor: pointer;">😢</span>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <span style="background: #3d5a80; color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px;">
+                                👍 ${msg.likes || 0}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Properly placing the HTML injection inside the iteration loop
+        messageList.innerHTML += html;
+    });
+});
+</script>
+{% endblock %}

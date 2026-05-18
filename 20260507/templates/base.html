@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Chat</title>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <script>
+      const firebaseConfig = {
+  apiKey: "AIzaSyBF41ah475rj09GHbiQ6Ve4kcLMNxMkA0Q",
+  authDomain: "chatapp059-d5f9a.firebaseapp.com",
+  databaseURL: "https://chatapp059-d5f9a-default-rtdb.firebaseio.com",
+  projectId: "chatapp059-d5f9a",
+  storageBucket: "chatapp059-d5f9a.firebasestorage.app",
+  messagingSenderId: "1033401191687",
+  appId: "1:1033401191687:web:d77dea364c5fc9b23289a2",
+  measurementId: "G-DH9D4K9Y4X"
+};
+      firebase.initializeApp(firebaseConfig);
+    </script>
+</head>
+<body>
+    <!-- Flask needs these lines to show your login/register forms -->
+    {% block content %}
+    {% endblock %}
+</body>
+</html>

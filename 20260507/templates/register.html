@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 30px auto; padding: 20px; background: #fff; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); font-family: sans-serif;">
+    <h2 style="text-align: center; color: #333;">Screen3：註冊</h2>
+    <p style="text-align: center; color: #666; font-size: 0.9rem;">建立新帳號資料回到登入頁</p>
+
+    <div style="margin-top: 20px;">
+        <label style="display: block; font-weight: bold; margin-bottom: 5px;">新帳號</label>
+        <input type="email" id="regEmail" placeholder="請輸入信箱" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+    </div>
+
+    <div style="margin-top: 15px;">
+        <label style="display: block; font-weight: bold; margin-bottom: 5px;">新密碼</label>
+        <input type="password" id="regPassword" placeholder="設定密碼" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+    </div>
+
+    <div style="margin-top: 15px; margin-bottom: 25px;">
+        <label style="display: block; font-weight: bold; margin-bottom: 5px;">確認密碼</label>
+        <input type="password" id="confirmPassword" placeholder="再次輸入密碼" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+    </div>
+
+    <button onclick="signUp()" style="width: 100%; padding: 15px; background: #2a9d8f; color: white; border: none; border-radius: 25px; font-weight: bold; cursor: pointer; margin-bottom: 10px;">建立帳號</button>
+    
+    <button onclick="window.location.href='/'" style="width: 100%; padding: 12px; background: transparent; color: #2a9d8f; border: 2px solid #2a9d8f; border-radius: 25px; cursor: pointer;">回登入頁</button>
+</div>
+
+<script>
+function signUp() {
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+
+    // Security Check: Make sure passwords match
+    if (password !== confirm) {
+        alert("兩次密碼輸入不一致！");
+        return;
+    }
+
+    if (!email || !password) {
+        alert("請填寫完整資料");
+        return;
+    }
+
+    firebase.auth().createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+            alert("註冊成功！");
+            window.location.href = "/"; // Go back to login
+        })
+        .catch((error) => {
+            alert("註冊失敗: " + error.message);
+        });
+}
+</script>
+{% endblock %}
